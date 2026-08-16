@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartRoute Guardian</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- HERO / FIRST PAGE -->
+    <header class="hero">
+
+        <div class="badge">
+            🚀 HACKATHON PROJECT
+        </div>
+
+        <h1>
+            SmartRoute Guardian
+        </h1>
+
+        <p>
+            AI-Powered Travel Intelligence • Safety • Savings • Eco
+        </p>
+
+    </header>
+
+
+    <!-- TRIP PLANNER -->
+    <section class="card planner" id="plannerSection">
+
+        <h2>
+            🧭 Plan Your Trip
+        </h2>
+
+        <label for="from">
+            📍 From
+        </label>
+
+        <input
+            id="from"
+            type="text"
+            placeholder="Enter starting location"
+            autocomplete="off"
+        >
+
+
+        <label for="destination">
+            🎯 Destination
+        </label>
+
+        <input
+            id="destination"
+            type="text"
+            placeholder="Enter destination"
+            autocomplete="off"
+        >
+
+
+        <label for="travelMode">
+            🚗 Travel Mode
+        </label>
+
+        <select id="travelMode">
+
+            <option value="car">
+                🚗 Car
+            </option>
+
+            <option value="bike">
+                🏍️ Bike
+            </option>
+
+            <option value="bus">
+                🚌 Bus
+            </option>
+
+        </select>
+
+
+        <label for="passengers">
+            👥 Number of Passengers
+        </label>
+
+        <input
+            id="passengers"
+            type="number"
+            min="1"
+            step="1"
+            value="1"
+        >
+
+
+        <div id="vehicleFields">
+
+            <label for="mileage">
+
+                ⛽ Vehicle Mileage
+
+                <small>
+                    km per litre
+                </small>
+
+            </label>
+
+            <input
+                id="mileage"
+                type="number"
+                min="1"
+                step="0.1"
+                placeholder="Example: 15"
+            >
+
+
+            <label for="fuelPrice">
+
+                💵 Fuel Price
+
+                <small>
+                    ₹ per litre
+                </small>
+
+            </label>
+
+            <input
+                id="fuelPrice"
+                type="number"
+                min="1"
+                step="0.01"
+                placeholder="Example: 100"
+            >
+
+        </div>
+
+
+        <button
+            id="searchBtn"
+            type="button"
+        >
+            🔍 PLAN MY SMART TRIP
+        </button>
+
+    </section>
+
+
+    <!-- LOADING -->
+    <section
+        id="loading"
+        class="card hidden"
+    >
+
+        <div class="loader">
+            🔎
+        </div>
+
+        <h3>
+            Planning your journey...
+        </h3>
+
+        <p>
+            Finding route, safety points and smart stops.
+        </p>
+
+    </section>
+
+
+    <!-- ERROR -->
+    <section
+        id="error"
+        class="error hidden"
+    ></section>
+
+
+    <!-- RESULT PAGE -->
+    <main
+        id="tripResult"
+        class="hidden"
+    >
+
+        <!-- MAP -->
+        <section class="section">
+
+            <h2>
+                🗺️ Live Journey Map
+            </h2>
+
+            <div id="map"></div>
+
+        </section>
+
+
+        <!-- COUNTDOWN -->
+        <section class="countdown-card">
+
+            <div class="countdown-icon">
+                ⏱️
+            </div>
+
+            <div>
+
+                <div class="countdown-label">
+                    ESTIMATED TIME TO REACH
+                </div>
+
+                <div id="countdownTimer">
+                    00:00:00
+                </div>
+
+                <p id="countdownMessage">
+                    Your journey countdown will appear here.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- SUMMARY -->
+        <section class="summary-grid">
+
+            <div class="stat-card">
+
+                <span>
+                    📏
+                </span>
+
+                <strong id="distance">
+                    —
+                </strong>
+
+                <small>
+                    Real Distance
+                </small>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span>
+                    ⏱️
+                </span>
+
+                <strong id="duration">
+                    —
+                </strong>
+
+                <small>
+                    Travel Time
+                </small>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span>
+                    👥
+                </span>
+
+                <strong id="passengerResult">
+                    —
+                </strong>
+
+                <small>
+                    Passengers
+                </small>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span>
+                    🚗
+                </span>
+
+                <strong id="modeResult">
+                    —
+                </strong>
+
+                <small>
+                    Travel Mode
+                </small>
+
+            </div>
+
+        </section>
+
+
+        <!-- SMART ECOSYSTEM -->
+        <section class="section ecosystem">
+
+            <h2>
+                🌍 Smart Travel Ecosystem
+            </h2>
+
+            <div class="ecosystem-grid">
+
+                <div class="eco-card">
+
+                    <span class="eco-icon">
+                        🛡️
+                    </span>
+
+                    <h3>
+                        Safety Network
+                    </h3>
+
+                    <p id="safetyInsight">
+                        Checking nearby safety support...
+                    </p>
+
+                </div>
+
+
+                <div class="eco-card">
+
+                    <span class="eco-icon">
+                        🌱
+                    </span>
+
+                    <h3>
+                        Eco Score
+                    </h3>
+
+                    <strong id="ecoScore">
+                        —
+                    </strong>
+
+                    <p id="ecoInsight">
+                        Calculating environmental impact...
+                    </p>
+
+                </div>
+
+
+                <div class="eco-card">
+
+                    <span class="eco-icon">
+                        💰
+                    </span>
+
+                    <h3>
+                        Smart Savings
+                    </h3>
+
+                    <strong id="savingInsight">
+                        —
+                    </strong>
+
+                    <p>
+                        Estimated journey cost
+                    </p>
+
+                </div>
+
+
+                <div class="eco-card">
+
+                    <span class="eco-icon">
+                        🧠
+                    </span>
+
+                    <h3>
+                        Route Intelligence
+                    </h3>
+
+                    <p id="routeInsight">
+                        Analysing your journey...
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SMART STOPS -->
+        <section class="section">
+
+            <h2>
+                ⭐ Smart Stop Intelligence
+            </h2>
+
+            <div
+                id="smartStops"
+                class="place-list"
+            >
+
+                <p>
+                    No smart stops found.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- TOURIST -->
+        <section class="section">
+
+            <h2>
+                🏛️ Tourist Places
+            </h2>
+
+            <div
+                id="touristPlaces"
+                class="place-list"
+            >
+
+                <p>
+                    No suitable tourist places found.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOD -->
+        <section class="section">
+
+            <h2>
+                🍴 Food Places
+            </h2>
+
+            <div
+                id="foodPlaces"
+                class="place-list"
+            >
+
+                <p>
+                    No suitable food places found.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- HOTELS -->
+        <section class="section">
+
+            <h2>
+                🏨 Hotels
+            </h2>
+
+            <div
+                id="hotelPlaces"
+                class="place-list"
+            >
+
+                <p>
+                    No suitable hotels found.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- EMERGENCY -->
+        <section class="section">
+
+            <h2>
+                🚨 Emergency Ready
+            </h2>
+
+            <div
+                id="emergencyPlaces"
+                class="place-list"
+            >
+
+                <p>
+                    No nearby emergency points found.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- POLICE -->
+        <section class="section">
+
+            <h2>
+                👮 Police Stations
+            </h2>
+
+            <div
+                id="policePlaces"
+                class="place-list"
+            >
+
+                <p>
+                    No nearby police stations found.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- FUEL -->
+        <section class="section">
+
+            <h2>
+                ⛽ Fuel Stations
+            </h2>
+
+            <div
+                id="fuelPlaces"
+                class="place-list"
+            >
+
+                <p>
+                    No nearby fuel stations found.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- SAFETY MONITOR -->
+        <section class="section safety-monitor">
+
+            <h2>
+                🛡️ Journey Safety Monitor
+            </h2>
+
+            <div class="safety-grid">
+
+                <div>
+
+                    <span>
+                        🚑
+                    </span>
+
+                    <strong id="emergencyCount">
+                        0
+                    </strong>
+
+                    <small>
+                        Emergency Points
+                    </small>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        👮
+                    </span>
+
+                    <strong id="policeCount">
+                        0
+                    </strong>
+
+                    <small>
+                        Police Points
+                    </small>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        ⛽
+                    </span>
+
+                    <strong id="fuelCount">
+                        0
+                    </strong>
+
+                    <small>
+                        Fuel Points
+                    </small>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        ⭐
+                    </span>
+
+                    <strong id="safetyScore">
+                        —
+                    </strong>
+
+                    <small>
+                        Route Safety Score
+                    </small>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- EXPENSE -->
+        <section class="expense-card">
+
+            <h2>
+                💰 Smart Trip Cost
+            </h2>
+
+            <div id="expenseInfo">
+
+                <p>
+                    Trip cost will appear here.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- JOURNEY CONTROL -->
+        <section class="journey-control">
+
+            <button
+                id="endJourneyBtn"
+                type="button"
+            >
+                🏁 END JOURNEY
+            </button>
+
+            <div
+                id="tripStatus"
+                class="trip-status"
+            >
+                🟢 Trip Active
+            </div>
+
+        </section>
+
+
+        <!-- JOURNEY COMPLETE -->
+        <section
+            id="journeyComplete"
+            class="journey-ended hidden"
+        >
+
+            <div>
+                🏁
+            </div>
+
+            <h2>
+                Journey Completed
+            </h2>
+
+            <p id="completedMessage">
+                Your journey has been safely ended.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        <p>
+            🌍 SmartRoute Guardian
+        </p>
+
+        <small>
+            Location and place data © OpenStreetMap contributors
+        </small>
+
+    </footer>
+
+</div>
+
+
+<!-- FIXED BACK ARROW -->
+<button
+    id="backToPlanner"
+    type="button"
+    aria-label="Back to planner"
+>
+    ←
+</button>
+
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+></script>
+
+<script src="script.js"></script>
+
+</body>
+</html>
